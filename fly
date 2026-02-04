@@ -1,0 +1,62 @@
+local gui = Instance.new("ScreenGui")
+gui.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 150, 0, 70)
+frame.Position = UDim2.new(0, 10, 0, 10)
+frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+frame.Parent = gui
+
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(0, 130, 0, 30)
+button.Position = UDim2.new(0, 10, 0, 10)
+button.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+button.TextColor3 = Color3.fromRGB(255, 255, 255)
+button.Text = "Fly: OFF"
+button.Parent = frame
+
+local flying = false
+
+local function updateFly()
+    flying = not flying
+    
+    if flying then
+        button.Text = "Fly: ON"
+        button.BackgroundColor3 = Color3.fromRGB(120, 40, 40)
+    else
+        button.Text = "Fly: OFF"
+        button.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+        
+        local char = game.Players.LocalPlayer.Character
+        if char and char:FindFirstChild("HumanoidRootPart") then
+            char.HumanoidRootPart.Velocity = Vector3.new(0,0,0)
+        end
+    end
+end
+
+button.MouseButton1Click:Connect(updateFly)
+
+game:GetService("UserInputService").InputBegan:Connect(function(input)
+    if input.KeyCode == Enum.KeyCode.J then
+        updateFly()
+    end
+end)
+
+game:GetService("RunService").Heartbeat:Connect(function()
+    if flying then
+        local char = game.Players.LocalPlayer.Character
+        if char and char:FindFirstChild("HumanoidRootPart") then
+            local root = char.HumanoidRootPart
+            local move = Vector3.new(0,0,0)
+            
+            if game:GetService("UserInputService"):IsKeyDown(Enum.KeyCode.W) then move = move + root.CFrame.LookVector end
+            if game:GetService("UserInputService"):IsKeyDown(Enum.KeyCode.S) then move = move - root.CFrame.LookVector end
+            if game:GetService("UserInputService"):IsKeyDown(Enum.KeyCode.A) then move = move - root.CFrame.RightVector end
+            if game:GetService("UserInputService"):IsKeyDown(Enum.KeyCode.D) then move = move + root.CFrame.RightVector end
+            if game:GetService("UserInputService"):IsKeyDown(Enum.KeyCode.Space) then move = move + Vector3.new(0,1,0) end
+            if game:GetService("UserInputService"):IsKeyDown(Enum.KeyCode.LeftShift) then move = move - Vector3.new(0,1,0) end
+            
+            root.Velocity = move * 100
+        end
+    end
+end)
